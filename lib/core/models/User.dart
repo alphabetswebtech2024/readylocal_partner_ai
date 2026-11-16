@@ -27,6 +27,10 @@ class User {
     required this.ToolPhoto,
     required this.AddressProof,
     required this.QualificationCertificate,
+    this.lat = '',
+    this.lng = '',
+    this.hubId = '',
+    this.areaId = '',
   });
 
   final String id;
@@ -57,6 +61,10 @@ class User {
   final String ToolPhoto;
   final String AddressProof;
   final String QualificationCertificate;
+  final String lat;
+  final String lng;
+  final String hubId;
+  final String areaId;
 
   /// Resolves fields from either a top-level map or one wrapped in "UserData"
   static Map<String, dynamic> _data(Map<String, dynamic> json) =>
@@ -90,7 +98,11 @@ class User {
         PanPics = _data(json)['PanPics'] ?? '',
         ToolPhoto = _data(json)['ToolPhoto'] ?? '',
         AddressProof = _data(json)['AddressProof'] ?? '',
-        QualificationCertificate = _data(json)['QualificationCertificate'] ?? '';
+        QualificationCertificate = _data(json)['QualificationCertificate'] ?? '',
+        lat = _data(json)['lat']?.toString() ?? _data(json)['latitude']?.toString() ?? '',
+        lng = _data(json)['lng']?.toString() ?? _data(json)['longitude']?.toString() ?? '',
+        hubId = _data(json)['HubID']?.toString() ?? _data(json)['hubId']?.toString() ?? '',
+        areaId = _data(json)['AreaID']?.toString() ?? _data(json)['areaId']?.toString() ?? '';
 
   Map<String, dynamic> toJson() => {
         '_id': id,
@@ -119,5 +131,9 @@ class User {
         "ToolPhoto": ToolPhoto,
         "AddressProof": AddressProof,
         "QualificationCertificate": QualificationCertificate,
+        "lat": lat,
+        "lng": lng,
+        "HubID": hubId,
+        "AreaID": areaId,
       };
 }

@@ -3,6 +3,7 @@ import '../../../../core/network/api_constants.dart' as api;
 import '../../../../core/network/api_rows.dart';
 import '../../../../core/network/catalog_cache.dart';
 import '../../../../core/network/api_service.dart';
+import '../../../../core/services/hub_area_service.dart';
 import '../models/category_model.dart';
 
 abstract class SelectCategoriesRemoteDataSource {
@@ -48,6 +49,9 @@ class SelectCategoriesRemoteDataSourceImpl implements SelectCategoriesRemoteData
 
   @override
   Future<List<ServiceItemModel>> getServices(String subcategoryId, String moduleId, {String? categoryId, String? moduleName}) async {
+    final hubId = await HubAreaService.getHubId();
+    final areaId = await HubAreaService.getAreaId();
+
     final reply = await CatalogCache.post(_apiService, api.getServices, jsonEncode({
         'ModuleID': moduleId,
         'ModuleName': moduleName ?? '',
@@ -55,8 +59,8 @@ class SelectCategoriesRemoteDataSourceImpl implements SelectCategoriesRemoteData
         'ServiceTypeID': '',
         'ServiceVariantID': '',
         'isActive': true,
-        'HubID': '69ce6cb853d0272907678254',
-        'AreaID': '69cf47f382f21472bfa83ae4',
+        'HubID': hubId,
+        'AreaID': areaId,
         'CategoryID': ?categoryId,
       }));
     return rowsOf(reply, const ['Services', 'services', 'data']).map(ServiceItemModel.fromJson).toList();

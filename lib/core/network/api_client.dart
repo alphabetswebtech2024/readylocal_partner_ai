@@ -146,6 +146,7 @@ class RetryReadsInterceptor extends Interceptor {
     'getSubCategoriesNew',
     'getServiceTypesNew',
     'getServicesNew',
+    'resolveHubArea',
     'getRequestDetails_pat',
     'getVehicleTypes',
     'getSafetySkills',

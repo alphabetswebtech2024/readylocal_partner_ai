@@ -46,6 +46,7 @@ final String getSubCategories = '${baseUrl}getSubCategoriesNew';
 final String getServiceTypes = '${baseUrl}getServiceTypesNew';
 
 final String getServices = '${baseUrl}getServicesNew';
+final String resolveHubArea = '${baseUrl}resolveHubArea';
 
 final String getRequestDetails = '${baseUrl}getRequestDetails_pat';
 

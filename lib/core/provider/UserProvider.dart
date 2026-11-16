@@ -95,6 +95,15 @@ class UserProvider with ChangeNotifier {
     preferences.remove('isPlanActive');
     preferences.remove('PlanEndDate');
     preferences.remove('PlanStartDate');
+    preferences.remove('hub_id');
+    preferences.remove('area_id');
+    preferences.remove('hub_code');
+    preferences.remove('hub_name');
+    preferences.remove('area_name');
+    preferences.remove('hub_serviceable');
+    preferences.remove('user_lat');
+    preferences.remove('user_lng');
+    preferences.remove('user_city');
     TokenStorage.clear();
   }
 }

@@ -34,6 +34,15 @@ class AppSession {
   static String? postalCode = '';
   static String isGuestUser = '';
 
+  static String hubId = '';
+  static String areaId = '';
+  static String hubCode = '';
+  static String hubName = '';
+  static String areaName = '';
+  static String userLat = '';
+  static String userLng = '';
+  static String userCity = '';
+
   static DateTime selectedDate = DateTime.now();
   static String? selectedSlot = '';
 
@@ -65,6 +74,11 @@ class AppSession {
       userLastName = newUser.LastName;
       userEmail = newUser.email;
       userPhone = newUser.phone;
+      userCity = newUser.City;
+      if (newUser.lat.isNotEmpty) userLat = newUser.lat;
+      if (newUser.lng.isNotEmpty) userLng = newUser.lng;
+      if (newUser.hubId.isNotEmpty) hubId = newUser.hubId;
+      if (newUser.areaId.isNotEmpty) areaId = newUser.areaId;
       isGuestUser = 'false';
     } else {
       userId = '';
@@ -72,6 +86,14 @@ class AppSession {
       userLastName = '';
       userEmail = '';
       userPhone = '';
+      userCity = '';
+      userLat = '';
+      userLng = '';
+      hubId = '';
+      areaId = '';
+      hubCode = '';
+      hubName = '';
+      areaName = '';
     }
   }
 }

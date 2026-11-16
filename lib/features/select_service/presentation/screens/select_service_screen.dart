@@ -8,6 +8,7 @@ import 'package:gotask_partner/core/design/app_widgets.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/session/app_session.dart';
+import '../../../../core/services/hub_area_service.dart';
 import '../../../../core/widgets/common_loading_overlay.dart';
 import '../providers/select_service_provider.dart';
 import '../widgets/service_module_card.dart';
@@ -30,6 +31,7 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
     super.initState();
     _provider = ServiceLocator.createSelectServiceProvider();
     _provider.loadModules(AppSession.userId);
+    HubAreaService.ensureHubAreaResolved();
   }
 
   @override
@@ -48,6 +50,8 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
       );
       return;
     }
+
+    await HubAreaService.ensureHubAreaResolved();
 
 
     final selected = _provider.modules.firstWhere((m) => m.id == _selectedModuleId);

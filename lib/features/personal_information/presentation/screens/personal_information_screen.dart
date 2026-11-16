@@ -10,6 +10,8 @@ import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/User.dart';
 import '../../../../core/provider/UserProvider.dart';
 import '../../../../core/session/app_session.dart';
+import '../../../../core/services/hub_area_service.dart';
+import '../../../../core/services/quick_location.dart';
 import '../../../../core/widgets/common_loading_overlay.dart';
 import '../../../places_autocomplete/domain/entities/place_prediction_entity.dart';
 import '../../../places_autocomplete/presentation/screens/places_autocomplete_screen.dart';
@@ -38,6 +40,9 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
   final _pincodeController = TextEditingController();
+  double? _latitude;
+  double? _longitude;
+  bool _isResolving = false;
 
   late final PersonalInformationProvider _personalInfoProvider;
 
@@ -61,6 +66,13 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
         _cityController.text = currentUser.City;
         _stateController.text = currentUser.State;
         _pincodeController.text = currentUser.PinCode;
+
+        if (currentUser.lat.isNotEmpty) {
+          _latitude = double.tryParse(currentUser.lat);
+        }
+        if (currentUser.lng.isNotEmpty) {
+          _longitude = double.tryParse(currentUser.lng);
+        }
 
         if (currentUser.Address.contains(', ')) {
           final parts = currentUser.Address.split(', ');
@@ -90,9 +102,38 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
 
   Future<void> _onNext() async {
     if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isResolving = true);
+
+    if (_latitude == null || _longitude == null) {
+      try {
+        final pos = await QuickLocation.get();
+        if (pos != null) {
+          _latitude = pos.latitude;
+          _longitude = pos.longitude;
+        }
+      } catch (_) {}
+    }
+
     final currentUser = await UserProvider.getCurrentUser();
     final String combinedAddress =
         "${_houseNoController.text.trim()}, ${_addressController.text.trim()}";
+    final cityName = _cityController.text.trim();
+
+    String hubId = currentUser?.hubId ?? '';
+    String areaId = currentUser?.areaId ?? '';
+
+    if (cityName.isNotEmpty && _latitude != null && _longitude != null) {
+      final hubArea = await HubAreaService.resolveHubArea(
+        lat: _latitude.toString(),
+        lng: _longitude.toString(),
+        cityName: cityName,
+      );
+      if (hubArea != null) {
+        hubId = hubArea.hubId;
+        areaId = hubArea.areaId;
+      }
+    }
 
     final updatedUser = User(
       id: currentUser?.id ?? '',
@@ -104,7 +145,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       isProfileUpdated: true,
       isActive: currentUser?.isActive ?? false,
       Address: combinedAddress,
-      City: _cityController.text.trim(),
+      City: cityName,
       State: _stateController.text.trim(),
       District: currentUser?.District ?? '',
       PinCode: _pincodeController.text.trim(),
@@ -121,16 +162,17 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       ToolPhoto: currentUser?.ToolPhoto ?? '',
       AddressProof: currentUser?.AddressProof ?? '',
       QualificationCertificate: currentUser?.QualificationCertificate ?? '',
+      lat: _latitude?.toString() ?? '',
+      lng: _longitude?.toString() ?? '',
+      hubId: hubId,
+      areaId: areaId,
     );
 
-    // As in the 6 Nov app: saved on the phone only. The server receives these
-    // details with the documents (updateProfile_pat), together with everything else,
-    // so a partial update here can never blank fields already on the server.
     if (mounted) {
       await Provider.of<UserProvider>(context, listen: false)
           .setAsCurrentUser(updatedUser);
-      // Keep the session on the details just saved; later steps read its ID.
       AppSession.setUser(updatedUser);
+      setState(() => _isResolving = false);
     }
 
     if (!mounted) return;
@@ -222,7 +264,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       listenable: _personalInfoProvider,
       builder: (context, _) {
         return CommonLoadingOverlay(
-          isLoading: _personalInfoProvider.isLoading,
+          isLoading: _personalInfoProvider.isLoading || _isResolving,
           child: Scaffold(
             backgroundColor: AppColors.background,
             body: SafeArea(
@@ -342,6 +384,8 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                                 _cityController.text = result.city;
                                 _stateController.text = result.state;
                                 _pincodeController.text = result.pinCode;
+                                _latitude = result.latitude;
+                                _longitude = result.longitude;
                               }
                             },
                             validator: (v) => (v == null || v.trim().isEmpty)
