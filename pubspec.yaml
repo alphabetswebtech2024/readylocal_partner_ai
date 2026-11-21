@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.6+15
+version: 1.0.8+16
 
 environment:
 #  sdk: '>=3.4.4 <4.0.0'
@@ -64,15 +64,15 @@ dependencies:
   # ─────────────────── Media, Images & Assets ───────────────────
   image_picker: ^1.2.4
   cached_network_image: ^4.0.7
-  flutter_svg: ^2.4.0
+  flutter_svg: ^2.5.0
   lottie: ^3.8.2
   carousel_slider: ^5.1.2
-  file_picker: ^13.3.3
+  file_picker: ^13.4.0
 
   # ─────────────────── Permissions & Device Info ───────────────────
   permission_handler: ^13.0.2
   device_info_plus: ^13.3.0
-  android_id: ^0.6.0
+  android_id: ^1.0.0
   ios_utsname_ext: ^2.3.0
   devicelocale: ^0.9.1
   flutter_keyboard_visibility: ^7.0.1
@@ -80,11 +80,11 @@ dependencies:
   focus_on_it: ^2.0.1
 
   # ─────────────────── Firebase & Notifications ───────────────────
-  firebase_core: ^5.1.0
-  firebase_messaging: ^17.0.1
-  firebase_analytics: ^13.0.1
-  firebase_crashlytics: ^6.0.1
-  flutter_local_notifications: ^23.0.2
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  firebase_analytics: ^13.1.0
+  firebase_crashlytics: ^6.1.0
+  flutter_local_notifications: ^23.0.3
 
   # ─────────────────── UI Components & UX ───────────────────
   google_fonts: ^9.0.0
@@ -95,7 +95,7 @@ dependencies:
   introduction_screen: ^5.0.1
   calendar_date_picker2: ^4.0.0
   circular_countdown_timer: ^0.2.4
-  pin_code_fields: ^10.1.1
+  pin_code_fields: ^10.1.2
   sizer: ^3.1.3
 
   # ─────────────────── Localization, Country & Phone ───────────────────

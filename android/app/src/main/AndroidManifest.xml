@@ -48,6 +48,7 @@
         android:label="ReadyLocal Partner"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:largeHeap="true">
 
         <!-- NEW: Add this to fix the missing channel warning in your logs -->
