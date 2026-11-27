@@ -186,6 +186,16 @@ class SplashScreenState extends State<SplashScreen> {
         final category = partnerCategoryForSkills(user!.skills);
         bool isMedical = category == PartnerCategory.medical;
 
+        final pendingPickerField = preferences.getString('pending_picker_field_id');
+        if (pendingPickerField != null && (hasSkills || isDriver)) {
+          _finalizeRouting(() => _goWithHistory([
+                (AppRoutes.personalInfo, null),
+                (AppRoutes.selectService, null),
+                (AppRoutes.uploadDocs, category),
+              ]));
+          return;
+        }
+
         bool hasPaid = false;
         // A partner already known to be registered, paid and not held back opens
         // as soon as the logo finishes; the server's answer is saved for next time.

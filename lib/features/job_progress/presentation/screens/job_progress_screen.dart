@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:gotask_partner/core/design/app_top_bar.dart';
 import 'package:gotask_partner/core/localization/server_labels.dart';
@@ -8,6 +7,7 @@ import 'package:gotask_partner/core/localization/server_labels.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/utils/snackbar_helper.dart';
+import '../../../../core/widgets/app_camera_screen.dart';
 import '../../../../main.dart' show userID, userFirstName;
 import '../../domain/entities/job_progress_entity.dart';
 import '../providers/job_progress_provider.dart';
@@ -46,7 +46,6 @@ class _JobProgressScreenState extends State<JobProgressScreen> {
 
   late final JobProgressProvider _provider;
   final TextEditingController _feedbackController = TextEditingController();
-  final ImagePicker _picker = ImagePicker();
 
   @override
   void initState() {
@@ -91,12 +90,9 @@ class _JobProgressScreenState extends State<JobProgressScreen> {
                 title: Text(context.l10n.takePhoto),
                 onTap: () async {
                   Navigator.pop(context);
-                  final p = await _picker.pickImage(
-                    source: ImageSource.camera,
-                    // About 150-300 KB: clear enough for proof of work, quick on mobile data.
-                    maxWidth: 1280,
-                    maxHeight: 1280,
-                    imageQuality: 70,
+                  final p = await AppCameraScreen.capture(
+                    context: context,
+                    title: context.l10n.takePhoto,
                   );
                   if (p != null && mounted) {
                     _provider.addImages(target, [p]);

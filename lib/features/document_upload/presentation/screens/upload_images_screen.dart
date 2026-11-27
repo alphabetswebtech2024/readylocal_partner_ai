@@ -7,6 +7,7 @@ import 'package:gotask_partner/core/design/app_top_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:camera/camera.dart' show CameraLensDirection;
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -18,6 +19,7 @@ import '../../../../core/models/User.dart';
 import '../../../../core/provider/UserProvider.dart';
 import '../../../../core/utils/snackbar_helper.dart';
 import '../../../../core/widgets/common_loading_overlay.dart';
+import '../../../../core/widgets/app_camera_screen.dart';
 import '../../data/models/document_urls_model.dart';
 import '../providers/document_upload_provider.dart';
 
@@ -244,6 +246,10 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
 
     _resolveCategoryAndPrefill();
     _fetchRegistrationFee();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkLostData();
+    });
   }
 
   @override
@@ -353,6 +359,27 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
             ];
           }
         }
+
+        // Restore any draft uploaded documents saved from this session
+        final draftStr = prefs.getString('draft_uploaded_documents');
+        if (draftStr != null && draftStr.isNotEmpty) {
+          try {
+            final Map<String, dynamic> draft = jsonDecode(draftStr);
+            draft.forEach((fieldId, value) {
+              if (value is String && value.isNotEmpty) {
+                _applyRestoredUrl(fieldId, value);
+              } else if (value is List) {
+                for (final v in value) {
+                  if (v is String && v.isNotEmpty) {
+                    _applyRestoredUrl(fieldId, v, isList: true);
+                  }
+                }
+              }
+            });
+          } catch (e) {
+            log('restoreDraft: $e');
+          }
+        }
       });
     }
   }
@@ -434,6 +461,156 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
         if (!_documentUrls.workMedia.contains(url)) _documentUrls.workMedia.add(url);
         break;
     }
+    _saveDraftDocuments();
+  }
+
+  void _applyRestoredUrl(String fieldId, String url, {bool isList = false}) {
+    switch (fieldId) {
+      case 'profile_pic':
+        _documentUrls.profilePic = url;
+        break;
+      case 'aadhar_front':
+        _documentUrls.aadharPicFront = url;
+        break;
+      case 'aadhar_back':
+        _documentUrls.aadharPicBack = url;
+        break;
+      case 'pan':
+        _documentUrls.panPics = url;
+        break;
+      case 'tool_photos':
+        _documentUrls.toolPhoto = url;
+        break;
+      case 'address':
+        _documentUrls.addressProof = url;
+        break;
+      case 'qualification_cert':
+        _documentUrls.qualificationCert = url;
+        break;
+      case 'experience_cert':
+        _documentUrls.experienceCert = url;
+        break;
+      case 'selfie':
+        _documentUrls.selfie = url;
+        break;
+      case 'driving_license':
+        _documentUrls.drivingLicense = url;
+        break;
+      case 'rc':
+        _documentUrls.rc = url;
+        break;
+      case 'police_cert':
+        _documentUrls.policeCert = url;
+        break;
+      case 'certificate':
+        _documentUrls.certificate = url;
+        break;
+      case 'salon_cert':
+        _documentUrls.salonCert = url;
+        break;
+      case 'work_photos':
+        if (!_documentUrls.workPhotos.contains(url)) _documentUrls.workPhotos.add(url);
+        break;
+      case 'work_media':
+        if (!_documentUrls.workMedia.contains(url)) _documentUrls.workMedia.add(url);
+        break;
+    }
+
+    final picked = _PickedFile(
+      path: url,
+      name: '${fieldId.replaceAll('_', ' ')}.png',
+      isImage: true,
+      s3Url: url,
+    );
+    if (isList) {
+      if (!(_uploads[fieldId]?.any((f) => f.s3Url == url) ?? false)) {
+        _uploads.putIfAbsent(fieldId, () => []).add(picked);
+      }
+    } else {
+      _uploads[fieldId] = [picked];
+    }
+  }
+
+  Future<void> _saveDraftDocuments() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final draft = <String, dynamic>{
+        'profile_pic': _documentUrls.profilePic,
+        'aadhar_front': _documentUrls.aadharPicFront,
+        'aadhar_back': _documentUrls.aadharPicBack,
+        'pan': _documentUrls.panPics,
+        'tool_photos': _documentUrls.toolPhoto,
+        'address': _documentUrls.addressProof,
+        'qualification_cert': _documentUrls.qualificationCert,
+        'experience_cert': _documentUrls.experienceCert,
+        'selfie': _documentUrls.selfie,
+        'driving_license': _documentUrls.drivingLicense,
+        'rc': _documentUrls.rc,
+        'police_cert': _documentUrls.policeCert,
+        'certificate': _documentUrls.certificate,
+        'salon_cert': _documentUrls.salonCert,
+        'work_photos': _documentUrls.workPhotos,
+        'work_media': _documentUrls.workMedia,
+      };
+      draft.removeWhere((k, v) => v == null || (v is String && v.isEmpty) || (v is List && v.isEmpty));
+      await prefs.setString('draft_uploaded_documents', jsonEncode(draft));
+    } catch (e) {
+      log('saveDraftDocuments: $e');
+    }
+  }
+
+  Future<void> _checkLostData() async {
+    try {
+      final LostDataResponse response = await _imagePicker.retrieveLostData();
+      if (response.isEmpty) return;
+
+      final prefs = await SharedPreferences.getInstance();
+      final fieldId = prefs.getString('pending_picker_field_id');
+      final allowMultiple = prefs.getBool('pending_picker_allow_multiple') ?? false;
+
+      await prefs.remove('pending_picker_field_id');
+      await prefs.remove('pending_picker_allow_multiple');
+
+      if (fieldId != null && fieldId.isNotEmpty && mounted) {
+        final List<XFile> recoveredFiles = [];
+        if (response.files != null && response.files!.isNotEmpty) {
+          recoveredFiles.addAll(response.files!);
+        } else if (response.file != null) {
+          recoveredFiles.add(response.file!);
+        }
+
+        if (recoveredFiles.isNotEmpty) {
+          if (!allowMultiple) {
+            final picked = _PickedFile.fromXFile(recoveredFiles.first);
+            setState(() => _addFile(fieldId, picked, false));
+            await _uploadToS3AndStore(fieldId, picked);
+          } else {
+            final pickedList = recoveredFiles.map((f) => _PickedFile.fromXFile(f)).toList();
+            setState(() {
+              for (final p in pickedList) {
+                _addFile(fieldId, p, true);
+              }
+            });
+            for (final p in pickedList) {
+              await _uploadToS3AndStore(fieldId, p);
+            }
+          }
+        }
+      } else if (response.exception != null) {
+        log('image_picker lost data error: ${response.exception?.message}');
+      }
+    } catch (e) {
+      log('checkLostData error: $e');
+    }
+  }
+
+  String? _fieldTitle(String fieldId) {
+    try {
+      final field = _fields.firstWhere((f) => f.id == fieldId);
+      return _docText(field.label);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _pickFromCamera(String fieldId, {bool allowMultiple = false}) async {
@@ -449,14 +626,18 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
         return;
       }
 
-      // Evict unused memory caches before giving control to native camera
-      PaintingBinding.instance.imageCache.clear();
+      final preferredLens = (fieldId == 'selfie' || fieldId == 'profile_pic')
+          ? CameraLensDirection.front
+          : CameraLensDirection.back;
 
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: 800,
-        maxHeight: 800,
-        imageQuality: 60,
+      if (!mounted) return;
+
+      // In-app camera runs directly inside Flutter foreground, preventing Android
+      // Low Memory Killer from terminating MainActivity on 4GB RAM devices.
+      final XFile? image = await AppCameraScreen.capture(
+        context: context,
+        preferredLensDirection: preferredLens,
+        title: _fieldTitle(fieldId),
       );
 
       if (image != null && mounted) {
@@ -464,7 +645,8 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
         setState(() => _addFile(fieldId, picked, allowMultiple));
         await _uploadToS3AndStore(fieldId, picked);
       }
-    } catch (_) {
+    } catch (e) {
+      log('pickFromCamera error: $e');
       _showError(L10n.current.docCameraFailed);
     } finally {
       _isPickingImage = false;
@@ -475,14 +657,21 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
     if (_isPickingImage) return;
     _isPickingImage = true;
     try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('pending_picker_field_id', fieldId);
+      await prefs.setBool('pending_picker_allow_multiple', allowMultiple);
+
       PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
 
       if (allowMultiple) {
         final List<XFile> images = await _imagePicker.pickMultiImage(
-          maxWidth: 800,
-          maxHeight: 800,
-          imageQuality: 60,
+          maxWidth: 1024,
+          maxHeight: 1024,
+          imageQuality: 70,
         );
+        await prefs.remove('pending_picker_field_id');
+        await prefs.remove('pending_picker_allow_multiple');
         if (images.isNotEmpty && mounted) {
           final pickedList = images.map((img) => _PickedFile.fromXFile(img)).toList();
           setState(() {
@@ -498,10 +687,12 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
       } else {
         final XFile? image = await _imagePicker.pickImage(
           source: ImageSource.gallery,
-          maxWidth: 800,
-          maxHeight: 800,
-          imageQuality: 60,
+          maxWidth: 1024,
+          maxHeight: 1024,
+          imageQuality: 70,
         );
+        await prefs.remove('pending_picker_field_id');
+        await prefs.remove('pending_picker_allow_multiple');
         if (image != null && mounted) {
           final picked = _PickedFile.fromXFile(image);
           setState(() => _addFile(fieldId, picked, false));
@@ -509,6 +700,9 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
         }
       }
     } catch (_) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('pending_picker_field_id');
+      await prefs.remove('pending_picker_allow_multiple');
       _showError(L10n.current.docGalleryFailed);
     } finally {
       _isPickingImage = false;
@@ -602,6 +796,7 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
             .toList();
         break;
     }
+    _saveDraftDocuments();
   }
 
   bool _validateAndSubmit() {
@@ -783,6 +978,7 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
 
       if (outcome != FreeSubmitResult.documentsFailed) {
         if (profProfileStr != null) await prefs.remove('professionalProfile');
+        await prefs.remove('draft_uploaded_documents');
 
         final updatedUser = User(
           id: currentUser.id,
@@ -926,6 +1122,8 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
 
                         if (!mounted || !context.mounted) return;
                         await Provider.of<UserProvider>(context, listen: false).setAsCurrentUser(updatedUser);
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.remove('draft_uploaded_documents');
 
                         if (!mounted || !context.mounted) return;
                         setState(() => _isLoading = false);
@@ -1074,12 +1272,12 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
     );
   }
 
-  // ✅ MEMORY FIX: Downsample thumbnail bitmaps to 300x300 instead of 4000x3000
+  // ✅ MEMORY & ASPECT RATIO FIX: Downsample thumbnail bitmaps while strictly preserving aspect ratio
   Widget _buildThumbnail(_PickedFile file, int idx, String fieldId, Color primary) {
     bool isNetwork = file.path.startsWith('http');
     ImageProvider imageProvider = isNetwork
-        ? ResizeImage(NetworkImage(file.path), width: 300, height: 300)
-        : ResizeImage(FileImage(File(file.path)), width: 300, height: 300);
+        ? ResizeImage(NetworkImage(file.path), width: 400, height: 400, policy: ResizeImagePolicy.fit)
+        : ResizeImage(FileImage(File(file.path)), width: 400, height: 400, policy: ResizeImagePolicy.fit);
 
     return Stack(
       children: [
