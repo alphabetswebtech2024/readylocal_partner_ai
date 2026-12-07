@@ -40,7 +40,9 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
   Future<void> _readPaid() async {
     final prefs = await SharedPreferences.getInstance();
     final id = prefs.getString('TransactionID') ?? '';
-    if (mounted) setState(() => _paid = id.isNotEmpty && id != 'FREE_REGISTRATION');
+    if (mounted) {
+      setState(() => _paid = id.isNotEmpty && id != 'FREE_REGISTRATION' && id != 'LOGIN_VERIFIED');
+    }
   }
 
   Future<void> _onExploreApp() async {

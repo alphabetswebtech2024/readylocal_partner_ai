@@ -200,28 +200,30 @@ class SplashScreenState extends State<SplashScreen> {
         // A partner already known to be registered, paid and not held back opens
         // as soon as the logo finishes; the server's answer is saved for next time.
         // Anyone else waits for the server, up to 8 s, then uses the saved status.
+        // Any saved record counts: a Razorpay payment id, FREE_REGISTRATION (fee
+        // waived and recorded) or LOGIN_VERIFIED (login already opened Home).
         final savedTxn = preferences.getString('TransactionID') ?? '';
+        // Phones updated from an older build may have lost TransactionID. A
+        // saved Home dashboard shows this partner already reached Home, unless the
+        // fee screen was opened for them after that (fee still due).
+        final reachedHomeBefore = preferences.containsKey('homeDashboard_$userID') &&
+            !(preferences.getBool('activationFeePending') ?? false);
+        final hasLocalRecord = savedTxn.isNotEmpty || reachedHomeBefore;
         final knownReady = user!.AadharPicBack.isNotEmpty &&
-            (registrationFee == 0 || isMedical || (savedTxn.isNotEmpty && savedTxn != 'FREE_REGISTRATION'));
+            (registrationFee == 0 || isMedical || hasLocalRecord);
         final statusCheck = _splashProvider.verifyStatus(userID);
         final statusEntity = knownReady
             ? await Future.any<SplashPartnerStatusEntity?>([statusCheck, animationDone.then((_) => null)])
             : await statusCheck.timeout(const Duration(seconds: 8), onTimeout: () => null);
         await animationDone;
         if (!mounted) return;
-        if (statusEntity != null) {
-          if (statusEntity.hasPaid) {
-            hasPaid = true;
-            await preferences.setString('TransactionID', statusEntity.transactionId);
-          } else {
-            await preferences.remove('TransactionID');
-            hasPaid = false;
-          }
-        } else {
-          String? localTxn = preferences.getString('TransactionID');
-          if (localTxn != null && localTxn.isNotEmpty && localTxn != 'FREE_REGISTRATION') {
-            hasPaid = true;
-          }
+        // Server can only confirm a payment here; it never erases a saved
+        // local login/free/payment record from this device.
+        if (statusEntity != null && statusEntity.hasPaid) {
+          hasPaid = true;
+          await preferences.setString('TransactionID', statusEntity.transactionId);
+        } else if (hasLocalRecord) {
+          hasPaid = true;
         }
 
         if (registrationFee == 0 || isMedical) {

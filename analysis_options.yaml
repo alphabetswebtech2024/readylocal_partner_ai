@@ -10,7 +10,7 @@
 analyzer:
   errors:
     file_names: ignore
-    invalid_use_of_visible_for_testing_member: ignore ignore
+    invalid_use_of_visible_for_testing_member: ignore
     non_constant_identifier_names: ignore
     unused_element_parameter: ignore
     unused_import: ignore

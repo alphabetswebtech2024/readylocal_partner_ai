@@ -104,6 +104,10 @@ class UserProvider with ChangeNotifier {
     preferences.remove('user_lat');
     preferences.remove('user_lng');
     preferences.remove('user_city');
+    preferences.remove('TransactionID');
+    preferences.remove('activationFeePending');
+    preferences.remove('registrationFee');
+    preferences.remove('draft_uploaded_documents');
     TokenStorage.clear();
   }
 }

@@ -1124,6 +1124,9 @@ class _UploadImagesScreenState extends State<UploadImagesScreen> {
                         await Provider.of<UserProvider>(context, listen: false).setAsCurrentUser(updatedUser);
                         final prefs = await SharedPreferences.getInstance();
                         await prefs.remove('draft_uploaded_documents');
+                        // The fee is due now: an earlier visit to Home must not let
+                        // the splash skip the fee screen (see splash_screen.dart).
+                        await prefs.setBool('activationFeePending', true);
 
                         if (!mounted || !context.mounted) return;
                         setState(() => _isLoading = false);

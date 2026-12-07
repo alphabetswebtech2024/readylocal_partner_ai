@@ -277,7 +277,8 @@ class _PartnerActivationFeeScreenState extends State<PartnerActivationFeeScreen>
     );
 
     final preferences = await SharedPreferences.getInstance();
-    preferences.setString('TransactionID', razorpay_payment_id);
+    await preferences.setString('TransactionID', razorpay_payment_id);
+    await preferences.remove('activationFeePending');
     if (!mounted) return;
     setState(() => _isLoading = false);
 

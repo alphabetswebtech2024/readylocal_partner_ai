@@ -44,7 +44,7 @@ List<String> _stack() => GoRouter.of(AppSession.navigatorKey.currentContext!)
     .map((m) => m.matchedLocation)
     .toList();
 
-Future<void> _openApp(WidgetTester tester, Map<String, dynamic> user) async {
+Future<void> _openApp(WidgetTester tester, Map<String, dynamic> user, {Map<String, Object> prefs = const {}}) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -52,6 +52,7 @@ Future<void> _openApp(WidgetTester tester, Map<String, dynamic> user) async {
     'user': jsonEncode(user),
     'auth_token': 'sample-token',
     'registrationFee': 499.0,
+    ...prefs,
   });
   final userProvider = UserProvider();
   await userProvider.loadUserFromPrefs();
@@ -115,6 +116,32 @@ void main() {
     expect(_stack(), [AppRoutes.personalInfo, AppRoutes.selectService, AppRoutes.uploadDocs, AppRoutes.activationFee]);
     await _back(tester);
     expect(_stack().last, AppRoutes.uploadDocs);
+    await _close(tester);
+  });
+
+  testWidgets('reopening after a login that reached Home opens Home, not the fee screen', (tester) async {
+    await _openApp(tester, _user(documents: true), prefs: {'TransactionID': 'LOGIN_VERIFIED'});
+    expect(_stack().last, AppRoutes.home);
+    await _close(tester);
+  });
+
+  testWidgets('reopening after a free (waived) registration opens Home, not the fee screen', (tester) async {
+    await _openApp(tester, _user(documents: true), prefs: {'TransactionID': 'FREE_REGISTRATION'});
+    expect(_stack().last, AppRoutes.home);
+    await _close(tester);
+  });
+
+  testWidgets('phone already affected by the bug (reached Home before) opens Home after the update',
+      (tester) async {
+    await _openApp(tester, _user(documents: true), prefs: {'homeDashboard_sample-partner': '{}'});
+    expect(_stack().last, AppRoutes.home);
+    await _close(tester);
+  });
+
+  testWidgets('fee screen opened after documents still applies even if Home was reached before', (tester) async {
+    await _openApp(tester, _user(documents: true),
+        prefs: {'homeDashboard_sample-partner': '{}', 'activationFeePending': true});
+    expect(_stack().last, AppRoutes.activationFee);
     await _close(tester);
   });
 

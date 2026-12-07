@@ -1,6 +1,7 @@
 import 'package:gotask_partner/core/services/push_notification_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +63,21 @@ class _VerifiedScreenState extends State<VerifiedScreen>
   }
 
   Future<void> _goHome() async {
+    // Login sends a registered partner straight to Home. Remember that, so the
+    // splash opens Home on the next app start too instead of the fee screen.
+    // Only for a partner whose documents are already on the server: one who
+    // still has to upload them must still go through the fee screen after.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final current = await UserProvider.getCurrentUser();
+      final hasDocuments = current != null && current.AadharPicBack.isNotEmpty;
+      if (hasDocuments && (prefs.getString('TransactionID') ?? '').isEmpty) {
+        await prefs.setString('TransactionID', 'LOGIN_VERIFIED');
+      }
+      if (hasDocuments) {
+        await prefs.remove('activationFeePending');
+      }
+    } catch (_) {}
     if (mounted) context.go(AppRoutes.home);
   }
 

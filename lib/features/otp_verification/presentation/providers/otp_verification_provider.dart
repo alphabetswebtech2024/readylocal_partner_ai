@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/network/api_result.dart';
 import '../../../../core/provider/UserProvider.dart';
 import '../../domain/entities/otp_auth_entity.dart';
@@ -40,6 +41,13 @@ class OtpVerificationProvider extends ChangeNotifier {
       case ApiSuccess(:final data):
         _authEntity = data;
         await userProvider.setAsCurrentUser(data.user);
+        if (data.isProfileComplete && data.user.AadharPicBack.isNotEmpty) {
+          final prefs = await SharedPreferences.getInstance();
+          if ((prefs.getString('TransactionID') ?? '').isEmpty) {
+            await prefs.setString('TransactionID', 'LOGIN_VERIFIED');
+          }
+          await prefs.remove('activationFeePending');
+        }
         notifyListeners();
         return true;
       case ApiFailure(:final message):
