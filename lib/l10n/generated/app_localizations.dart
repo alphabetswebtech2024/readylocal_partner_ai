@@ -3022,6 +3022,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the registration fee. Please check your internet and try again.'**
   String get selectServiceFeeFailed;
+
+  /// No description provided for @forceUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Required'**
+  String get forceUpdateTitle;
+
+  /// No description provided for @forceUpdateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of ReadyLocal Partner is available. Please update to the latest version to continue.'**
+  String get forceUpdateMessage;
+
+  /// No description provided for @forceUpdateVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version: {version}'**
+  String forceUpdateVersionLabel(String version);
+
+  /// No description provided for @forceUpdateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Now'**
+  String get forceUpdateButton;
+
+  /// No description provided for @forceUpdateStoreOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the store. Please update ReadyLocal Partner directly from the store.'**
+  String get forceUpdateStoreOpenFailed;
 }
 
 class _AppLocalizationsDelegate

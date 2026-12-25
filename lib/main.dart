@@ -27,6 +27,7 @@ import 'core/provider/UserProvider.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/session/app_session.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/force_update_gate.dart';
 import 'firebase_options.dart';
 
 // Re-export session globals and services for full backward compatibility during migration:
@@ -208,7 +209,9 @@ class _MyAppState extends State<MyApp> {
                   child: SafeArea(
                     top: false,
                     bottom: true,
-                    child: OfflineBanner(child: child ?? const SizedBox.shrink()),
+                    child: ForceUpdateGate(
+                      child: OfflineBanner(child: child ?? const SizedBox.shrink()),
+                    ),
                   ),
                 ),
               );

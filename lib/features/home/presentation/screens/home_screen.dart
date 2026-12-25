@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/User.dart';
+import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/snackbar_helper.dart';
 import '../../../../core/widgets/common_loading_overlay.dart';
 import '../../../../main.dart'
@@ -756,7 +757,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     if (job.amount > 0) ...[
                       const SizedBox(width: AppSpacing.xs),
                       Text(
-                        '₹${job.amount.toInt()}',
+                        '₹${formatRoundedAmount(job.amount)}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,

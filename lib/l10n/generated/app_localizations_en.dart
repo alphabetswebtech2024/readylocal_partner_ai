@@ -1589,4 +1589,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get selectServiceFeeFailed =>
       'Could not load the registration fee. Please check your internet and try again.';
+
+  @override
+  String get forceUpdateTitle => 'Update Required';
+
+  @override
+  String get forceUpdateMessage =>
+      'A new version of ReadyLocal Partner is available. Please update to the latest version to continue.';
+
+  @override
+  String forceUpdateVersionLabel(String version) {
+    return 'Latest version: $version';
+  }
+
+  @override
+  String get forceUpdateButton => 'Update Now';
+
+  @override
+  String get forceUpdateStoreOpenFailed =>
+      'Unable to open the store. Please update ReadyLocal Partner directly from the store.';
 }

@@ -57,56 +57,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
     Map<String, dynamic> fcmData,
     Map<String, dynamic>? apiData,
   ) {
-    final customerName =
-        apiData?['CustomerName'] ?? fcmData['CustomerName'] ?? context.l10n.jobCustomer;
-    final address =
-        apiData?['SourceAddress'] ?? fcmData['Address'] ?? context.l10n.noAddressProvided;
-    final reqDate =
-        apiData?['AppointmentDate'] ?? fcmData['RequestDate'] ?? '';
-    final reqTime = apiData?['AppointmentTime'] ?? fcmData['Time'] ?? '';
-    final status = apiData?['Status'] ?? '';
-
-    String formatDate(String raw) {
-      try {
-        final dt = DateTime.parse(raw);
-        const months = [
-          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-        ];
-        return '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]} ${dt.year}';
-      } catch (_) {
-        return raw;
-      }
-    }
-
-    return PopupConfig(
-      requestId: apiData?['_id'] ?? fcmData['RequestID'] ?? '',
-      customerName: customerName,
-      fullAddress: apiData?['PinCode'] != null
-          ? '$address - ${apiData!['PinCode']}'
-          : address,
-      formattedDate: reqDate.length > 12 ? formatDate(reqDate) : reqDate,
-      timeSlot: reqTime,
-      status: status,
-      mobile: apiData?['MobileNumber']?.toString() ?? '',
-      paymentStatus: apiData?['Payment']?['Status'] ?? '',
-      services: apiData != null && apiData['Services'] != null
-          ? List<Map<String, dynamic>>.from(apiData['Services'])
-          : [
-              {
-                'Name': fcmData['ServiceName'] ?? context.l10n.jobServiceRequest,
-                'EstimatedPrice': fcmData['Price'] ?? 0
-              }
-            ],
-      pricing: apiData != null && apiData['Pricing'] != null
-          ? Map<String, dynamic>.from(apiData['Pricing'])
-          : {'totalAmount': fcmData['Price'], 'finalAmount': fcmData['Price']},
-      apiData: {
-        ...?apiData,
-        'Distance': fcmData['Distance'],
-        'Image': fcmData['Image'],
-        'CustomerProfileImage': fcmData['CustomerProfileImage'],
-      },
+    return PopupConfig.fromApiAndPush(
+      fcmData,
+      apiData,
+      defaultCustomerName: context.l10n.jobCustomer,
+      defaultAddress: context.l10n.noAddressProvided,
+      defaultServiceName: context.l10n.jobServiceRequest,
+      includeSentTime: false,
     );
   }
 
@@ -165,7 +122,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
     _popupController.setSubmitting(true);
 
     final jobId = config.requestId;
-    final serviceId = config.apiData?['ServiceID'] ??
+    final serviceId = config.apiData?['ServiceId'] ??
+        config.apiData?['ServiceID'] ??
         (config.services.isNotEmpty
             ? config.services.first['_id'] ?? ''
             : '');

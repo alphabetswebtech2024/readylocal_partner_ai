@@ -617,5 +617,17 @@
   "loginSendOtp": "Send OTP",
   "loginSwitchToLogin": "Already a partner? Login",
   "loginSwitchToRegister": "New to ReadyLocal? Register",
-  "selectServiceFeeFailed": "Could not load the registration fee. Please check your internet and try again."
+  "selectServiceFeeFailed": "Could not load the registration fee. Please check your internet and try again.",
+  "forceUpdateTitle": "Update Required",
+  "forceUpdateMessage": "A new version of ReadyLocal Partner is available. Please update to the latest version to continue.",
+  "forceUpdateVersionLabel": "Latest version: {version}",
+  "@forceUpdateVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "forceUpdateButton": "Update Now",
+  "forceUpdateStoreOpenFailed": "Unable to open the store. Please update ReadyLocal Partner directly from the store."
 }

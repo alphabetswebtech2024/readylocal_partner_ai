@@ -6,6 +6,7 @@ import '../../../job_overview/presentation/screens/job_overview_screen.dart';
 import 'package:gotask_partner/core/design/app_colors.dart';
 import 'package:gotask_partner/core/localization/locale_provider.dart';
 import 'package:gotask_partner/core/design/app_widgets.dart';
+import 'package:gotask_partner/core/utils/amount_formatter.dart';
 
 class CompletedJobOverviewScreen extends StatelessWidget {
   final JobOverviewData job;
@@ -228,7 +229,7 @@ class CompletedJobOverviewScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(L10n.current.paymentServiceTotal, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-                  Text('₹${job.amount.toInt()}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text)),
+                  Text('₹${formatRoundedAmount(job.amount)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.text)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -239,7 +240,7 @@ class CompletedJobOverviewScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(L10n.current.paymentAmountCollected, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.text)),
-                    Text('₹${job.amount.toInt()}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _green)),
+                    Text('₹${formatRoundedAmount(job.amount)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _green)),
                   ],
                 ),
               ),

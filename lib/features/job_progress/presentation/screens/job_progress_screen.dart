@@ -6,6 +6,7 @@ import 'package:gotask_partner/core/localization/server_labels.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/snackbar_helper.dart';
 import '../../../../core/widgets/app_camera_screen.dart';
 import '../../../../main.dart' show userID, userFirstName;
@@ -308,7 +309,7 @@ class _JobProgressScreenState extends State<JobProgressScreen> {
               ),
             ),
             Text(
-              '₹${widget.jobAmount.toInt()}',
+              '₹${formatRoundedAmount(widget.jobAmount)}',
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,

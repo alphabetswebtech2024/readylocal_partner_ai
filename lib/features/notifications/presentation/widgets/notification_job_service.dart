@@ -108,7 +108,8 @@ class NotificationJobService {
     }
 
     if (apiData != null && apiData.isNotEmpty) {
-      final String status = apiData['Status']?.toString().toUpperCase() ?? '';
+      final String status =
+          (apiData['Status'] ?? apiData['RequestStatus'])?.toString().toUpperCase() ?? '';
       if (status == 'CANCELLED') {
         JobRing.noPopup();
         _showJobCancelledDialog(activeContext);
@@ -154,48 +155,12 @@ class NotificationJobService {
     Map<String, dynamic> fcmData,
     Map<String, dynamic>? apiData,
   ) {
-    final customerName = apiData?['CustomerName'] ?? fcmData['CustomerName'] ?? L10n.current.jobCustomer;
-    final address = apiData?['SourceAddress'] ?? fcmData['Address'] ?? L10n.current.noAddressProvided;
-    final reqDate = apiData?['AppointmentDate'] ?? fcmData['RequestDate'] ?? '';
-    final reqTime = apiData?['AppointmentTime'] ?? fcmData['Time'] ?? '';
-
-    String formatDate(String raw) {
-      try {
-        final dt = DateTime.parse(raw);
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return '${dt.day.toString().padLeft(2, '0')} ${months[dt.month - 1]} ${dt.year}';
-      } catch (_) {
-        return raw;
-      }
-    }
-
-    final config = PopupConfig(
-      requestId: apiData?['_id'] ?? fcmData['RequestID'] ?? '',
-      customerName: customerName,
-      fullAddress: apiData?['PinCode'] != null ? '$address - ${apiData!['PinCode']}' : address,
-      formattedDate: reqDate.length > 12 ? formatDate(reqDate) : reqDate,
-      timeSlot: reqTime,
-      status: apiData?['Status'] ?? '',
-      mobile: apiData?['MobileNumber']?.toString() ?? '',
-      paymentStatus: apiData?['Payment']?['Status'] ?? '',
-      services: apiData != null && apiData['Services'] != null
-          ? List<Map<String, dynamic>>.from(apiData['Services'])
-          : [
-              {
-                'Name': fcmData['ServiceName'] ?? L10n.current.jobServiceRequest,
-                'EstimatedPrice': fcmData['Price'] ?? 0,
-              }
-            ],
-      pricing: apiData != null && apiData['Pricing'] != null
-          ? Map<String, dynamic>.from(apiData['Pricing'])
-          : {'totalAmount': fcmData['Price'], 'finalAmount': fcmData['Price']},
-      apiData: {
-        ...?apiData,
-        'Distance': fcmData['Distance'],
-        'Image': fcmData['Image'],
-        'CustomerProfileImage': fcmData['CustomerProfileImage'],
-        'sentTime': fcmData['sentTime'],
-      },
+    final config = PopupConfig.fromApiAndPush(
+      fcmData,
+      apiData,
+      defaultCustomerName: L10n.current.jobCustomer,
+      defaultAddress: L10n.current.noAddressProvided,
+      defaultServiceName: L10n.current.jobServiceRequest,
     );
 
     showDialog(

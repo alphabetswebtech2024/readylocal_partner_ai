@@ -47,8 +47,8 @@ class AppSession {
   static String? selectedSlot = '';
 
   static bool isNotificationHandled = false;
-  // static String rzpKey = 'rzp_live_TicOTFFn5T0Oxb';
-  static String rzpKey = 'rzp_test_Tp2rYYjoJQ2OYA';
+  static String rzpKey = 'rzp_live_TicOTFFn5T0Oxb';
+  // static String rzpKey = 'rzp_test_Tp2rYYjoJQ2OYA';
 
   static Map<String, dynamic>? pendingNotificationData;
 

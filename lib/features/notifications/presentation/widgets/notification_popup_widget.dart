@@ -9,6 +9,7 @@ import 'package:gotask_partner/core/design/app_colors.dart';
 import 'package:gotask_partner/core/design/app_tokens.dart';
 import 'package:gotask_partner/core/design/app_widgets.dart';
 import 'package:gotask_partner/core/localization/locale_provider.dart';
+import 'package:gotask_partner/core/utils/amount_formatter.dart';
 
 class NotificationPopup extends StatelessWidget {
   final NotificationPopupController controller;
@@ -150,16 +151,23 @@ class _JobDetailPopup extends StatelessWidget {
 
     final totalAmount = pricing['totalAmount']?.toString() ?? '';
     final finalAmount = pricing['finalAmount']?.toString() ?? '';
+    final apiAmount = config.apiData?['Amount']?.toString() ?? '';
 
-    final firstService = services.isNotEmpty
-        ? services.first['Name'] ?? l10n.jobServiceRequest
+    final serviceFromList =
+        services.isNotEmpty ? (services.first['Name']?.toString() ?? '') : '';
+    final apiServiceName = config.apiData?['ServiceName']?.toString() ?? '';
+    final firstService = serviceFromList.isNotEmpty
+        ? serviceFromList
+        : apiServiceName.isNotEmpty
+        ? apiServiceName
         : l10n.jobServiceRequest;
 
-    final totalPrice = finalAmount.isNotEmpty
+    final rawPrice = finalAmount.isNotEmpty
         ? finalAmount
         : totalAmount.isNotEmpty
         ? totalAmount
-        : '0';
+        : apiAmount;
+    final totalPrice = formatRoundedAmount(rawPrice);
 
     final String imageUrl = config.apiData?['ServiceImage']?.toString() ??
         config.apiData?['Image']?.toString() ?? '';

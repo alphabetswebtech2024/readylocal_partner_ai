@@ -5,6 +5,7 @@ import 'package:gotask_partner/core/design/app_top_bar.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/utils/amount_formatter.dart';
 import '../../../../core/utils/snackbar_helper.dart';
 import '../../../../main.dart' show userID;
 import '../../../customer_details/data/models/customer_details_model.dart';
@@ -405,7 +406,7 @@ class _JobOverviewScreenState extends State<JobOverviewScreen> {
         ),
         const SizedBox(width: 12),
         Text(
-          '₹${_job.amount.toInt()}',
+          '₹${formatRoundedAmount(_job.amount)}',
           style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,

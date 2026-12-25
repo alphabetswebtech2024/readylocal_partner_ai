@@ -1598,4 +1598,23 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get selectServiceFeeFailed =>
       'నమోదు రుసుము లోడ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get forceUpdateTitle => 'అప్‌డేట్ అవసరం';
+
+  @override
+  String get forceUpdateMessage =>
+      'ReadyLocal Partner కొత్త వెర్షన్ అందుబాటులో ఉంది. కొనసాగడానికి దయచేసి తాజా వెర్షన్‌కు అప్‌డేట్ చేయండి.';
+
+  @override
+  String forceUpdateVersionLabel(String version) {
+    return 'తాజా వెర్షన్: $version';
+  }
+
+  @override
+  String get forceUpdateButton => 'ఇప్పుడే అప్‌డేట్ చేయండి';
+
+  @override
+  String get forceUpdateStoreOpenFailed =>
+      'స్టోర్ తెరవడం సాధ్యం కాలేదు. దయచేసి స్టోర్ నుండి నేరుగా ReadyLocal Partner ను అప్‌డేట్ చేయండి.';
 }
